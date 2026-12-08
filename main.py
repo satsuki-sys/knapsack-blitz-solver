@@ -108,35 +108,42 @@ def solve_case(items, W):
 
 
 def main():
-    names = os.listdir('/input')
-    in_path = '/input/' + names[0]
-    stem = names[0][:-3] if names[0].endswith('.in') else names[0]
-    with open(in_path, 'rb') as f:
-        data = f.read()
-    nums = list(map(int, data.split()))
-    p = 0
-    T = nums[0]
-    p = 1
-    out = []
-    for _ in range(T):
-        N = nums[p]
-        W = nums[p + 1]
-        p += 2
-        if N == 0 or W == 0:
-            p += 2 * N
-            out.append('0')
+    # The harness mounts the case at /input and /output; its process driver
+    # instead hands the same directories through these variables (as the
+    # house null entry does), so honour them with /input and /output as
+    # defaults. Answer every .in file present, one .out each.
+    in_dir = os.environ.get('MAKEFUN_INPUT_DIR', '/input')
+    out_dir = os.environ.get('MAKEFUN_OUTPUT_DIR', '/output')
+    os.makedirs(out_dir, exist_ok=True)
+    for name in sorted(os.listdir(in_dir)):
+        if not name.endswith('.in'):
             continue
-        items = []
-        for _ in range(N):
-            w = nums[p]
-            v = nums[p + 1]
+        stem = name[:-3]
+        with open(os.path.join(in_dir, name), 'rb') as f:
+            data = f.read()
+        nums = list(map(int, data.split()))
+        p = 0
+        T = nums[0]
+        p = 1
+        out = []
+        for _ in range(T):
+            N = nums[p]
+            W = nums[p + 1]
             p += 2
-            if w <= W and v > 0:
-                items.append((w, v))
-        out.append(str(solve_case(items, W)))
-    os.makedirs('/output', exist_ok=True)
-    with open('/output/' + stem + '.out', 'wb') as f:
-        f.write(('\n'.join(out) + '\n').encode())
+            if N == 0 or W == 0:
+                p += 2 * N
+                out.append('0')
+                continue
+            items = []
+            for _ in range(N):
+                w = nums[p]
+                v = nums[p + 1]
+                p += 2
+                if w <= W and v > 0:
+                    items.append((w, v))
+            out.append(str(solve_case(items, W)))
+        with open(os.path.join(out_dir, stem + '.out'), 'wb') as f:
+            f.write(('\n'.join(out) + '\n').encode())
 
 
 main()
